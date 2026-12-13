@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Campus Book &amp; Notes Exchange — Feature Sheet</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 210mm; height: 297mm; overflow: hidden;
+    font-family: 'Segoe UI', 'Noto Sans', Arial, sans-serif;
+    color: #1a2233; background: #f6f4ee;
+  }
+
+  /* ---------- HEADER ---------- */
+  .header {
+    background: #16283f; color: #fff; padding: 28px 40px 20px;
+    border-bottom: 4px solid #e0a13a;
+  }
+  .header h1 { font-size: 36px; letter-spacing: 0.5px; }
+  .header h1 span { color: #e0a13a; }
+  .tagline {
+    font-size: 17px; font-style: italic; margin-top: 6px; color: #cfd8e3;
+  }
+
+  /* ---------- LAYOUT ---------- */
+  .content { display: flex; gap: 20px; padding: 16px 28px 8px; }
+
+  .col-left { flex: 1.05; }
+  .col-right { flex: 0.95; }
+
+  .section-title {
+    font-size: 15px; font-weight: 800; letter-spacing: 1.5px;
+    color: #16283f; text-transform: uppercase;
+    margin: 6px 0 9px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ""; flex: 1; height: 2px; background: #d8cfb8; }
+
+  /* ---------- FEATURE CARDS ---------- */
+  .card {
+    background: #fff; border: 1px solid #e3ddcf; border-left: 4px solid #e0a13a;
+    border-radius: 8px; padding: 10px 14px 9px; margin-bottom: 8px;
+    box-shadow: 0 1px 2px rgba(22,40,63,0.06);
+    break-inside: avoid;
+  }
+  .card-title { font-size: 16.5px; font-weight: 700; color: #16283f; }
+  .card p { font-size: 12.5px; line-height: 1.45; color: #3d4657; margin-top: 3px; }
+  .card p b { color: #16283f; }
+
+  /* ---------- FOOTER STRIP ---------- */
+  .how {
+    margin: 4px 28px 8px; background: #fff; border: 1px dashed #c9b98c;
+    border-radius: 8px; padding: 10px 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .how .step { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #3d4657; }
+  .how .num {
+    width: 22px; height: 22px; flex: none; border-radius: 50%;
+    background: #16283f; color: #fff; font-weight: 800; font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .how .arrow { color: #b39a55; font-weight: 700; }
+  .how-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #16283f; text-transform: uppercase; margin-right: 4px; }
+
+  .footer {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: #16283f; color: #fff;
+    padding: 14px 40px; display: flex; align-items: center; justify-content: center; gap: 20px;
+  }
+  .footer .pitch { font-size: 15px; font-weight: 600; font-style: italic; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>CAMPUS BOOK <span>&amp;</span> NOTES EXCHANGE</h1>
+    <div class="tagline">Textbooks, novels, storybooks, handwritten notes — your campus already owns them all. They're just on someone else's shelf.</div>
+  </div>
+
+  <div class="content">
+
+    <!-- LEFT COLUMN -->
+    <div class="col-left">
+      <div class="section-title">The Core Four</div>
+
+      <div class="card">
+        <div class="card-title">📍 Snap-to-List</div>
+        <p>Photograph a cover or barcode — textbook, novel or notes; AI fills in title, edition and a fair price. A listing takes <b>under a minute, not ten</b>.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎯 Course Radar</div>
+        <p>Pick branch + semester; see what seniors are selling for <b>your</b> courses. Seniors get pinged when juniors hunt — liquidity scheduled, not hoped for.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔄 Sell <i>or</i> Lend — one listing</div>
+        <p>Every copy can be "for sale" and "for lend" (deposit-secured) at once. Library borrowing, <b>minus the fines and due dates</b>.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">✅ Condition You Can Trust</div>
+        <p>Real photos, a highlight-density badge (clean copy vs. exam-ready senior highlights), college-email verified users.</p>
+      </div>
+
+      <div class="section-title">Not a Library Because…</div>
+
+      <div class="card">
+        <div class="card-title">📝 Notes &amp; PYQ Exchange</div>
+        <p>Topper notes, PYQ sets, assignment archives — snap, tag by course, sell or lend like books, all year round. <b>User-created content only</b> — no scanned textbook chapters.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📖 Beyond the Syllabus</div>
+        <p>Novels, storybooks, self-help, manga — <b>everything with pages</b>. Trade fiction year-round, not just exam season: your shelf becomes the campus library that never fines you.</p>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col-right">
+      <div class="section-title">What Makes It Different</div>
+
+      <div class="card">
+        <div class="card-title">📦 Shelf-Drops</div>
+        <p>Agreed campus points (hostel desk, canteen shelf): seller leaves the book, buyer collects with a one-time QR. <b>No awkward 6 pm meetups</b>.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔔 Wishlist Radar</div>
+        <p>"Ping me when a clean Griffiths shows up under ₹250 — or when someone finally lists Fourth Wing." Sellers see demand <b>before</b> they list.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧬 Book DNA</div>
+        <p>Every copy keeps its story: past owners' margin notes, condition history, and the running total of <b>₹ saved across every student</b> who used it.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📚 Shed Mode</div>
+        <p>Semester-end bulk listing + auto-bundles: "Sem-3 CSE pack — 8 books for ₹1,100 vs ₹2,400 new." Slow stock moves <b>in bulk</b>, at the exact week it matters.</p>
+      </div>
+
+      <div class="section-title">Why It Wins</div>
+
+      <div class="card">
+        <div class="card-title">⚡ The One-Line Pitch</div>
+        <p><i>"OLX for campus books — but semester-aware, condition-honest, and a senior's copy of the exact book you need is already one shelf-drop away."</i></p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="how">
+    <div class="how-title">How it works</div>
+    <div class="step"><span class="num">1</span> Snap &amp; list a book or notes</div>
+    <span class="arrow">→</span>
+    <div class="step"><span class="num">2</span> A junior hunting it gets pinged</div>
+    <span class="arrow">→</span>
+    <div class="step"><span class="num">3</span> Meet at a Shelf-Drop, scan, done</div>
+  </div>
+
+  <div class="footer">
+    <div class="pitch">No fines. No due dates. No librarian. Just students, deposits and ratings.</div>
+  </div>
+
+</body>
+</html>

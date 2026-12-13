@@ -1,0 +1,51 @@
+name = "bookbridge-api"
+main = "src/index.ts"
+compatibility_date = "2026-08-01"
+
+# Photos go in KV, not R2. R2 needs a payment card to switch on; KV does not.
+[[kv_namespaces]]
+binding = "PHOTOS"
+id = "73ba95a0d3d94aa69360d58d7f1996e8"
+preview_id = "9f0ae84e787840b5972ae84966fb936d"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bookbridge"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[triggers]
+# Daily 09:00 UTC. The job only reads local D1 rows, so it is cheap.
+crons = ["0 9 * * *"]
+
+[vars]
+ALLOWED_EMAIL_DOMAINS = "snuchennai.edu.in"
+ENVIRONMENT = "development"
+# Browser origins allowed to call the API (the Expo web preview).
+APP_ORIGINS = "http://localhost:8081,http://127.0.0.1:8081,http://192.168.29.242:8081"
+
+# ---------------------------------------------------------------------------
+# Production. Used only by `npx wrangler deploy --env production`.
+# Local dev keeps using the settings above and never touches these.
+# The database id is filled in after `wrangler d1 create rebound`.
+# Secrets (JWT_SECRET, RESEND_API_KEY, EMAIL_FROM) are NOT here. They go in with
+# `wrangler secret put` and never live in a file.
+# ---------------------------------------------------------------------------
+[env.production]
+name = "rebound-api"
+# EMAIL_FROM must be a sender that the mail provider accepts, or the provider
+# rejects every message. Brevo shows the rejection later, not at send time.
+vars = { ALLOWED_EMAIL_DOMAINS = "snuchennai.edu.in", ENVIRONMENT = "production", APP_ORIGINS = "https://rebound-8pf.pages.dev", EMAIL_FROM = "Rebound <gpb5000@gmail.com>" }
+
+[[env.production.kv_namespaces]]
+binding = "PHOTOS"
+id = "73ba95a0d3d94aa69360d58d7f1996e8"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "rebound"
+database_id = "f923d319-92ec-4581-a11e-e9583da6742e"
+migrations_dir = "migrations"
+
+[env.production.triggers]
+crons = ["0 9 * * *"]

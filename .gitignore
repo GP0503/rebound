@@ -1,0 +1,43 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+build/
+.expo/
+web-build/
+expo-env.d.ts
+
+# local Cloudflare state
+.wrangler/
+.dev.vars
+
+# secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+
+# logs and temp
+*.log
+.DS_Store
+
+# tool folders
+.freebuff/
+.cloud-attachments/
+.npm-cache/
+
+# generated native folders
+app/ios/
+app/android/
+
+# typescript
+*.tsbuildinfo
+
+# admin token file (never commit)
+api/.admin-token
