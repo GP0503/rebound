@@ -76,6 +76,10 @@ const PAGE = `<!doctype html>
       <div id="reports" class="muted">Loading…</div>
     </div>
     <div class="card">
+      <h2>Course bank files</h2>
+      <div id="files" class="muted">Loading…</div>
+    </div>
+    <div class="card">
       <h2>Newest students</h2>
       <div id="users" class="muted">Loading…</div>
     </div>
@@ -121,8 +125,10 @@ const PAGE = `<!doctype html>
       var r = await api('/admin/reports');
       var u = await api('/admin/users');
       var m = await api('/admin/email');
+      var f = await api('/admin/files');
       renderStats(s);
       renderReports(r.reports);
+      renderFiles(f.files);
       renderUsers(u.users);
       renderEmail(m);
       $('login').style.display = 'none';
@@ -141,6 +147,7 @@ const PAGE = `<!doctype html>
       ['Open deals', s.dealsOpen, s.dealsDone + ' handoffs done'],
       ['Reports', s.reports, s.reportsWeek + ' this week'],
       ['Photos', s.photos, (s.photoMb || 0).toFixed(1) + ' MB of 1 GB'],
+      ['Bank files', s.docs, (s.docMb || 0).toFixed(1) + ' MB of 600 MB'],
       ['Paused accounts', s.suspended, 'blocked by you']
     ];
     $('stats').innerHTML = items.map(function (i) {
@@ -192,6 +199,21 @@ const PAGE = `<!doctype html>
     $('email').innerHTML = head + html + '</table>';
   }
 
+  function renderFiles(rows) {
+    if (!rows.length) { $('files').innerHTML = '<p class="muted">No files yet.</p>'; return; }
+    var html = '<table><tr><th>When</th><th>Course</th><th>File</th><th>Who</th><th>Size</th><th>Reports</th><th></th></tr>';
+    rows.forEach(function (f) {
+      html += '<tr><td class="muted">' + esc(fmtDate(f.created_at)) + '</td><td><b>' + esc(f.code) +
+        '</b><br><span class="muted">' + esc(f.course_name) + '</span></td><td>' + esc(f.title) +
+        ' <span class="pill">' + esc(f.kind) + '</span>' + (f.hidden_at ? ' <span class="pill red">hidden</span>' : '') +
+        '<br><a class="button" href="' + esc(f.url) + '" target="_blank" rel="noreferrer">Open</a></td><td>' +
+        esc(f.uploader_name || '—') + '<br><span class="muted">' + esc(f.uploader_email || '') + '</span></td><td class="muted">' +
+        esc((f.bytes / (1024 * 1024)).toFixed(1)) + ' MB</td><td>' + esc(f.reports) +
+        '</td><td><button class="warn" data-remove-file="' + esc(f.id) + '">Remove</button></td></tr>';
+    });
+    $('files').innerHTML = html + '</table>';
+  }
+
   function renderUsers(rows) {
     var html = '<table><tr><th>Joined</th><th>Name</th><th>Email</th><th>Branch</th><th>Listings</th><th>State</th><th></th></tr>';
     rows.forEach(function (u) {
@@ -207,7 +229,11 @@ const PAGE = `<!doctype html>
 
   document.addEventListener('click', async function (e) {
     var el = e.target;
-    if (el.dataset && el.dataset.suspend) {
+    if (el.dataset && el.dataset.removeFile) {
+      if (!confirm('Remove this file for everyone? This cannot be undone.')) return;
+      await api('/admin/files/' + el.dataset.removeFile + '/remove', { method: 'POST' });
+      load();
+    } else if (el.dataset && el.dataset.suspend) {
       if (!confirm('Pause this account? They cannot use the app until you lift it.')) return;
       await api('/admin/users/' + el.dataset.suspend + '/suspend', { method: 'POST' });
       load();
@@ -262,7 +288,9 @@ adminRoutes.get('/stats', async (c) => {
        (SELECT COUNT(*) FROM reports) AS reports,
        (SELECT COUNT(*) FROM reports WHERE created_at > ?) AS reportsWeek,
        (SELECT COUNT(*) FROM photo_keys) AS photos,
-       (SELECT COALESCE(SUM(bytes), 0) FROM photo_keys) AS photoBytes`
+       (SELECT COALESCE(SUM(bytes), 0) FROM photo_keys) AS photoBytes,
+       (SELECT COUNT(*) FROM bank_files) AS docs,
+       (SELECT COALESCE(SUM(bytes), 0) FROM bank_files) AS docBytes`
   )
     .bind(week, week)
     .first<Record<string, number>>();
@@ -278,7 +306,43 @@ adminRoutes.get('/stats', async (c) => {
     reportsWeek: row?.reportsWeek ?? 0,
     photos: row?.photos ?? 0,
     photoMb: (row?.photoBytes ?? 0) / (1024 * 1024),
+    docs: row?.docs ?? 0,
+    docMb: (row?.docBytes ?? 0) / (1024 * 1024),
   });
+});
+
+// Every course-bank file, most reported first. A file with three reports is
+// already hidden from students, and this is where it stays hidden.
+adminRoutes.get('/files', async (c) => {
+  const origin = new URL(c.req.url).origin;
+  const rows = await c.env.DB.prepare(
+    `SELECT f.id, f.title, f.kind, f.reports, f.hidden_at, f.bytes, f.created_at, f.key,
+            b.code, b.name AS course_name,
+            u.name AS uploader_name, u.email AS uploader_email
+     FROM bank_files f
+     JOIN course_banks b ON b.id = f.bank_id
+     JOIN users u ON u.id = f.user_id
+     ORDER BY f.hidden_at IS NOT NULL DESC, f.reports DESC, f.created_at DESC LIMIT 100`
+  ).all<Record<string, string | number | null>>();
+  return c.json({
+    files: rows.results.map((r) => ({
+      ...r,
+      url: `${origin}/docs/${String(r.key).replace(/^docs\//, '')}`,
+    })),
+  });
+});
+
+// Remove a file from a bank. The row and the stored bytes both go.
+adminRoutes.post('/files/:id/remove', async (c) => {
+  const id = c.req.param('id');
+  const row = await c.env.DB.prepare('SELECT id, key FROM bank_files WHERE id = ?')
+    .bind(id)
+    .first<{ id: string; key: string }>();
+  if (!row) return c.json({ error: 'not_found' }, 404);
+  await c.env.DB.prepare('DELETE FROM bank_file_reports WHERE file_id = ?').bind(row.id).run();
+  await c.env.DB.prepare('DELETE FROM bank_files WHERE id = ?').bind(row.id).run();
+  await c.env.PHOTOS.delete(row.key);
+  return c.json({ ok: true });
 });
 
 // Newest reports first. Each row shows what was reported, so a moderator does

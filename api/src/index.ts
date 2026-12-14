@@ -9,6 +9,7 @@ import { notificationRoutes } from './notifications';
 import { wishlistRoutes } from './wishlist';
 import { wantedRoutes } from './wanted';
 import { recordRoutes } from './record';
+import { bankRoutes } from './banks';
 import { safetyRoutes } from './safety';
 import { sendDueReminders } from './reminders';
 import { adminRoutes } from './admin';
@@ -90,6 +91,34 @@ app.get('/photos/:file', async (c) => {
   return new Response(bytes, { headers });
 });
 
+// Course-bank files: PDF or image, stored under docs/<uuid>.<ext>. They are
+// served like photos, with the type from the file name and no sniffing.
+const DOC_FILE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(pdf|jpg|png|webp)$/;
+const DOC_TYPE: Record<string, string> = {
+  pdf: 'application/pdf',
+  jpg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+};
+
+app.get('/docs/:file', async (c) => {
+  const file = c.req.param('file');
+  if (!DOC_FILE.test(file)) return c.json({ error: 'not_found' }, 404);
+  const bytes = await c.env.PHOTOS.get(`docs/${file}`, { type: 'arrayBuffer' });
+  if (!bytes) return c.json({ error: 'not_found' }, 404);
+  const ext = file.slice(file.lastIndexOf('.') + 1).toLowerCase();
+  const headers = new Headers();
+  headers.set('content-type', DOC_TYPE[ext] || 'application/octet-stream');
+  headers.set('access-control-allow-origin', '*');
+  headers.set('x-content-type-options', 'nosniff');
+  // A PDF opens in the browser viewer. It is never a download, so the phone can
+  // read it without another app.
+  headers.set('content-disposition', 'inline');
+  headers.set('etag', `"${file.slice(0, file.lastIndexOf('.'))}"`);
+  headers.set('cache-control', 'public, max-age=31536000, immutable');
+  return new Response(bytes, { headers });
+});
+
 const api = new Hono<AppEnv>();
 api.use('*', requireAuth);
 api.route('/me', meRoutes);
@@ -100,6 +129,7 @@ api.route('/notifications', notificationRoutes);
 api.route('/wishlists', wishlistRoutes);
 api.route('/wanted', wantedRoutes);
 api.route('/record', recordRoutes);
+api.route('/banks', bankRoutes);
 api.route('/', safetyRoutes);
 api.notFound((c) => c.json({ error: 'not_found' }, 404));
 app.route('/api', api);

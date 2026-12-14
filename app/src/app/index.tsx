@@ -246,6 +246,19 @@ export default function Home() {
             <Text style={styles.shortcutBody}>Loans and returns</Text>
           </PressableScale>
         </View>
+
+        <PressableScale
+          onPress={() => router.push('/banks')}
+          haptic
+          style={styles.bankBanner}
+          accessibilityLabel="Open the course banks"
+        >
+          <View style={styles.bankBannerText}>
+            <Text style={styles.bankBannerTitle}>Course banks</Text>
+            <Text style={styles.bankBannerBody}>Past papers and notes, by course code</Text>
+          </View>
+          <Text style={styles.bankBannerChevron}>›</Text>
+        </PressableScale>
       </Animated.View>
 
       <View style={styles.metaRow}>
@@ -398,6 +411,20 @@ const styles = StyleSheet.create({
   },
   shortcutTitle: { fontSize: fontSize.small, fontWeight: '800', color: colors.wine },
   shortcutBody: { fontSize: fontSize.tiny, color: colors.textMuted, marginTop: 1 },
+  bankBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.sm,
+    backgroundColor: colors.wineSoft,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md - 2,
+  },
+  bankBannerText: { flex: 1 },
+  bankBannerTitle: { fontSize: fontSize.small + 1, fontWeight: '900', color: colors.gold },
+  bankBannerBody: { fontSize: fontSize.tiny, color: colors.goldSoft, marginTop: 1 },
+  bankBannerChevron: { fontSize: fontSize.title, color: colors.gold, lineHeight: 24 },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -31,6 +31,7 @@ one campus, and that changes everything.
 | Post a book, get lost in the feed | **Saved searches** send an alert the moment a matching book appears |
 | Can you lend to this person? No idea | **Lending record** shows what came back on time, and what came back late |
 | Want a book that nobody lists yet | **Wanted board:** ask for it, and a student who has it answers you |
+| Past papers live in a group chat, or nowhere | **Course banks:** one bank per course code. Any student adds a paper, any student opens it |
 | It is a shop | It is a **handshake** with a record |
 
 Textbooks change every semester. A book that leaves one shelf has a next owner
@@ -64,6 +65,9 @@ List  →  Request  →  Accept  →  Meet  →  Scan (or type a code)  →  Rat
 - Save a search and get an alert when a matching book appears
 - Post an ask on the **wanted board**. A student who has the book gets your ask
   and answers it with one tap
+- Open a **course bank** for any course and add past papers or notes. A PDF or a
+  photo, up to 10 MB. The course code keeps one bank per course, so “cs 201” and
+  “CS-201” land in the same place
 - Read the **lending record**: loans given and taken, on-time rate, days late,
   and every book that is out right now
 - Track requests in and out, with due dates and overdue reminders
@@ -130,6 +134,7 @@ rebound/
 │   │   ├── photos.ts       Upload, size and type checks, KV writes
 │   │   ├── wishlist.ts     Saved searches and matching
 │   │   ├── wanted.ts       Wanted board: asks and answers
+│   │   ├── banks.ts        Course banks: one bank per course code, PDF uploads
 │   │   ├── record.ts       Lending record: loans, returns, on-time rate
 │   │   ├── notifications.ts In-app alerts
 │   │   ├── safety.ts       Reports, blocks, sign out everywhere
@@ -137,7 +142,7 @@ rebound/
 │   │   ├── admin.ts        Token-gated dashboard
 │   │   ├── security.ts     Rate limits, body limits, headers, image sniffing
 │   │   └── config.ts       Branches and semesters
-│   └── migrations/         SQL, applied in order (0001 → 0009)
+│   └── migrations/         SQL, applied in order (0001 → 0011)
 ├── app/                    Expo app (phone and web)
 │   ├── src/app/            Screens, file based routes
 │   ├── src/components/     Shared UI
@@ -203,8 +208,8 @@ wide rule such as "any `.edu`" would let strangers in.
 ## Status
 
 Live in production for SNU Chennai. The website, the API and the signed Android
-APK are deployed and working. Development continues: campus handoff spots,
-semester book bundles and a price guide are next.
+APK are deployed and working. Development continues: search inside a course
+bank, semester book bundles and a price guide are next.
 
 Built by **Guruprasad Baskar**, B.Tech CSE (IoT), Shiv Nadar University Chennai.
 

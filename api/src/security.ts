@@ -58,7 +58,7 @@ export const harden: MiddlewareHandler = async (c, next) => {
   c.header('Referrer-Policy', 'no-referrer');
   // Photos are public on purpose and the website may live on another domain.
   // Everything else stays private to this site.
-  if (c.req.path.startsWith('/photos/')) {
+  if (c.req.path.startsWith('/photos/') || c.req.path.startsWith('/docs/')) {
     c.header('Cross-Origin-Resource-Policy', 'cross-origin');
   } else {
     c.header('Cross-Origin-Resource-Policy', 'same-site');
@@ -101,6 +101,27 @@ export function sniffImageType(bytes: Uint8Array): 'image/jpeg' | 'image/png' | 
   const riff = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
   const webp = String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]);
   if (riff === 'RIFF' && webp === 'WEBP') return 'image/webp';
+  return null;
+}
+
+// The same idea for a course-bank file. A PDF starts with "%PDF-" and an image
+// keeps its own check. A Word file is refused on purpose: the app cannot show it
+// safely, and it is easy to hide bad content in one.
+export type DocType = 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp';
+
+export function sniffDocType(bytes: Uint8Array): DocType | null {
+  const image = sniffImageType(bytes);
+  if (image) return image;
+  if (
+    bytes.length >= 5 &&
+    bytes[0] === 0x25 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x44 &&
+    bytes[3] === 0x46 &&
+    bytes[4] === 0x2d
+  ) {
+    return 'application/pdf';
+  }
   return null;
 }
 

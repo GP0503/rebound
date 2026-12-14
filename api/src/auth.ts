@@ -319,6 +319,18 @@ meRoutes.delete('/account', async (c) => {
   const photos = rows.results.flatMap((r) => JSON.parse(r.photos) as string[]);
   if (photos.length) await deletePhotosIfUnused(c.env, photos);
 
+  // Course-bank files belong to the student, so they go too. The bank itself
+  // stays: other students added to it, and it is named after a course.
+  const docs = await c.env.DB.prepare('SELECT id, key FROM bank_files WHERE user_id = ?')
+    .bind(userId)
+    .all<{ id: string; key: string }>();
+  for (const doc of docs.results) {
+    await c.env.DB.prepare('DELETE FROM bank_file_reports WHERE file_id = ?').bind(doc.id).run();
+    await c.env.DB.prepare('DELETE FROM bank_files WHERE id = ?').bind(doc.id).run();
+    await c.env.PHOTOS.delete(doc.key);
+  }
+  await c.env.DB.prepare('DELETE FROM bank_file_reports WHERE user_id = ?').bind(userId).run();
+
   return c.json({ ok: true });
 });
 

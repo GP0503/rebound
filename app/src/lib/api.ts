@@ -301,6 +301,42 @@ export type RecordStats = {
   onTimeRate: number | null;
 };
 
+// One course bank: every past paper and note for one course code.
+export type CourseBank = {
+  id: string;
+  code: string;
+  name: string;
+  branch: string | null;
+  semester: number | null;
+  createdAt: number;
+  lastFileAt: number | null;
+  files: number;
+  pyqs: number;
+  createdBy: { id: string; name: string };
+  mine: boolean;
+};
+
+// One file inside a bank.
+export type BankFile = {
+  id: string;
+  title: string;
+  kind: 'pyq' | 'notes' | 'other';
+  examType: 'mid' | 'end' | 'other' | null;
+  year: number | null;
+  mime: string;
+  bytes: number;
+  reports: number;
+  hidden: boolean;
+  createdAt: number;
+  uploader: { id: string; name: string };
+  mine: boolean;
+  canDelete: boolean;
+  url: string;
+};
+
+// A file chosen in the phone app or the browser, ready to send.
+export type PickedFile = { uri: string; name: string; type: string; blob?: Blob };
+
 export const api = {
   requestOtp: (email: string) =>
     req<{ ok: boolean; devOtp?: string; expiresIn: number }>('/auth/request-otp', {
@@ -377,6 +413,38 @@ export const api = {
   deleteWanted: (id: string) =>
     req<{ ok: boolean }>(`/api/wanted/${id}`, { method: 'DELETE' }),
   record: () => req<{ stats: RecordStats; loans: LoanRecord[] }>('/api/record'),
+  banks: (q?: string) =>
+    req<{ banks: CourseBank[] }>(`/api/banks${q ? `?q=${encodeURIComponent(q)}` : ''}`),
+  bank: (id: string) => req<{ bank: CourseBank; files: BankFile[] }>(`/api/banks/${id}`),
+  createBank: (body: { name: string; code: string }) =>
+    req<{ bank: CourseBank }>('/api/banks', { method: 'POST', body }),
+  deleteBankFile: (id: string) =>
+    req<{ ok: boolean }>(`/api/banks/files/${id}`, { method: 'DELETE' }),
+  reportBankFile: (id: string) =>
+    req<{ ok: boolean }>(`/api/banks/files/${id}/report`, { method: 'POST', body: {} }),
+  uploadBankFile: async (
+    bankId: string,
+    file: PickedFile,
+    meta: { title: string; kind: string; examType?: string; year?: number }
+  ): Promise<{ file: BankFile }> => {
+    const form = new FormData();
+    form.append('title', meta.title);
+    form.append('kind', meta.kind);
+    if (meta.examType) form.append('examType', meta.examType);
+    if (meta.year) form.append('year', String(meta.year));
+    if (file.blob) form.append('file', file.blob, file.name);
+    else form.append('file', { uri: file.uri, name: file.name, type: file.type } as unknown as Blob);
+    const res = await fetch(`${BASE}/api/banks/${bankId}/files`, {
+      method: 'POST',
+      headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
+      body: form,
+    });
+    const data: unknown = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new ApiError((data as { error?: string }).error ?? 'upload_failed', res.status);
+    }
+    return data as { file: BankFile };
+  },
   report: (body: ReportInput) => req<{ ok: boolean }>('/api/reports', { method: 'POST', body }),
   blocks: () => req<{ blocks: BlockedStudent[] }>('/api/blocks'),
   blockUser: (id: string) =>
@@ -428,13 +496,23 @@ export function errorText(e: unknown): string {
     case 'email_failed':
       return 'Could not send the email — try again';
     case 'file_too_large':
-      return 'That photo is over 3 MB. Pick a smaller one or take a new photo.';
+      return 'That file is too big. A photo is up to 3 MB and a course file up to 10 MB.';
+    case 'bank_exists':
+      return 'That course code already has a bank. Open it and add your file.';
+    case 'invalid_bank':
+      return 'Add the course name and a code with letters or numbers.';
+    case 'bank_limit':
+      return 'You opened 10 banks. Add files to one of them instead.';
+    case 'invalid_file':
+      return 'Add a title of at least 2 letters.';
+    case 'own_file':
+      return 'This file is yours.';
     case 'storage_full':
-      return 'You reached your photo limit (50 photos, 50 MB). Delete an old listing first.';
+      return 'You reached your storage limit. Delete a file or an old listing first.';
     case 'wishlist_limit':
       return 'You saved 10 searches already. Delete one to add another.';
     case 'unsupported_type':
-      return 'Use a JPG, PNG or WebP photo.';
+      return 'Use a PDF, JPG, PNG or WebP file.';
     case 'invalid_listing':
       return 'Some details are missing. Check the form and try again.';
     case 'invalid_photos':
