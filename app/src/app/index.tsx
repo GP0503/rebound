@@ -225,6 +225,27 @@ export default function Home() {
           ))}
           <Chip label="Free only" active={freeOnly} onPress={() => setFreeOnly(!freeOnly)} compact />
         </ScrollView>
+
+        <View style={styles.shortcuts}>
+          <PressableScale
+            onPress={() => router.push('/wanted')}
+            haptic
+            style={styles.shortcut}
+            accessibilityLabel="Open the wanted board"
+          >
+            <Text style={styles.shortcutTitle}>Wanted board</Text>
+            <Text style={styles.shortcutBody}>Ask for a book</Text>
+          </PressableScale>
+          <PressableScale
+            onPress={() => router.push('/record')}
+            haptic
+            style={styles.shortcut}
+            accessibilityLabel="Open your lending record"
+          >
+            <Text style={styles.shortcutTitle}>Lending record</Text>
+            <Text style={styles.shortcutBody}>Loans and returns</Text>
+          </PressableScale>
+        </View>
       </Animated.View>
 
       <View style={styles.metaRow}>
@@ -365,6 +386,18 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   chips: { gap: spacing.sm, paddingTop: spacing.md, paddingRight: spacing.lg },
+  shortcuts: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
+  shortcut: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+  },
+  shortcutTitle: { fontSize: fontSize.small, fontWeight: '800', color: colors.wine },
+  shortcutBody: { fontSize: fontSize.tiny, color: colors.textMuted, marginTop: 1 },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',

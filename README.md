@@ -29,6 +29,8 @@ one campus, and that changes everything.
 | "Mark as sold" and hope | **Two-key handoff:** the seller shows a QR code, the buyer scans it. The deal closes only when both sides agree |
 | No idea if a book is coming back | **Return flow:** borrower marks returned, lender confirms, late returns are flagged |
 | Post a book, get lost in the feed | **Saved searches** send an alert the moment a matching book appears |
+| Can you lend to this person? No idea | **Lending record** shows what came back on time, and what came back late |
+| Want a book that nobody lists yet | **Wanted board:** ask for it, and a student who has it answers you |
 | It is a shop | It is a **handshake** with a record |
 
 Textbooks change every semester. A book that leaves one shelf has a next owner
@@ -60,6 +62,10 @@ List  →  Request  →  Accept  →  Meet  →  Scan (or type a code)  →  Rat
 - Find books and notes by branch, semester, category, price and search words
 - List a book as *sell*, *lend* or both, and relist it after a loan comes back
 - Save a search and get an alert when a matching book appears
+- Post an ask on the **wanted board**. A student who has the book gets your ask
+  and answers it with one tap
+- Read the **lending record**: loans given and taken, on-time rate, days late,
+  and every book that is out right now
 - Track requests in and out, with due dates and overdue reminders
 - Report a listing or a student, and block a student. A block hides both sides
 - Sign out of every device at once
@@ -123,6 +129,8 @@ rebound/
 │   │   ├── exchanges.ts    Request, accept, handoff code, complete, rate, return
 │   │   ├── photos.ts       Upload, size and type checks, KV writes
 │   │   ├── wishlist.ts     Saved searches and matching
+│   │   ├── wanted.ts       Wanted board: asks and answers
+│   │   ├── record.ts       Lending record: loans, returns, on-time rate
 │   │   ├── notifications.ts In-app alerts
 │   │   ├── safety.ts       Reports, blocks, sign out everywhere
 │   │   ├── reminders.ts    Daily due-date job

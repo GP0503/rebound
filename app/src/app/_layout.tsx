@@ -36,6 +36,8 @@ function RootStack() {
         <Stack.Screen name="requests" options={{ title: 'Requests' }} />
         <Stack.Screen name="notifications" options={{ title: 'Alerts' }} />
         <Stack.Screen name="wishlists" options={{ title: 'Saved searches' }} />
+        <Stack.Screen name="wanted" options={{ title: 'Wanted board' }} />
+        <Stack.Screen name="record" options={{ title: 'Lending record' }} />
         <Stack.Screen name="safety" options={{ title: 'Blocked students' }} />
         <Stack.Screen name="exchange/[id]" options={{ title: 'Request' }} />
         <Stack.Screen name="exchange/scan" options={{ title: 'Scan code' }} />

@@ -231,6 +231,76 @@ export type WishlistInput = {
   semesters?: number[];
 };
 
+// One ask on the wanted board.
+export type WantedPost = {
+  id: string;
+  kind: 'book' | 'notes';
+  title: string;
+  author: string | null;
+  courseCode: string | null;
+  maxPrice: number | null;
+  note: string | null;
+  branches: string[];
+  semesters: number[];
+  status: 'open' | 'found' | 'closed';
+  createdAt: number;
+  closedAt: number | null;
+  owner: {
+    id: string;
+    name: string;
+    branch: string | null;
+    semester: number | null;
+    ratingAvg: number;
+    ratingCount: number;
+  };
+  offers: number;
+  myOffer: boolean;
+  mine: boolean;
+};
+
+export type WantedInput = {
+  kind: 'book' | 'notes';
+  title: string;
+  author?: string;
+  courseCode?: string;
+  maxPrice?: number;
+  note?: string;
+  branches?: string[];
+  semesters?: number[];
+};
+
+// One loan in the lending record.
+export type LoanRecord = {
+  id: string;
+  role: 'lender' | 'borrower';
+  status: ExchangeStatus;
+  title: string;
+  listingId: string;
+  photos: string[];
+  partner: string;
+  dueAt: number | null;
+  completedAt: number | null;
+  returnMarkedAt: number | null;
+  returnedAt: number | null;
+  daysLate: number;
+  onTime: boolean;
+  overdue: boolean;
+  starsGiven: number | null;
+  createdAt: number;
+};
+
+export type RecordStats = {
+  lent: number;
+  borrowed: number;
+  active: number;
+  overdue: number;
+  returnedOnTime: number;
+  returnedLate: number;
+  lateDays: number;
+  finished: number;
+  onTimeRate: number | null;
+};
+
 export const api = {
   requestOtp: (email: string) =>
     req<{ ok: boolean; devOtp?: string; expiresIn: number }>('/auth/request-otp', {
@@ -294,6 +364,19 @@ export const api = {
     req<{ wishlist: Wishlist; existing: boolean }>('/api/wishlists', { method: 'POST', body }),
   deleteWishlist: (id: string) =>
     req<{ ok: boolean }>(`/api/wishlists/${id}`, { method: 'DELETE' }),
+  wanted: (params: Record<string, string> = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return req<{ wanted: WantedPost[] }>(`/api/wanted${qs ? `?${qs}` : ''}`);
+  },
+  createWanted: (body: WantedInput) =>
+    req<{ wanted: WantedPost }>('/api/wanted', { method: 'POST', body }),
+  offerWanted: (id: string, note?: string) =>
+    req<{ ok: boolean }>(`/api/wanted/${id}/offer`, { method: 'POST', body: { note } }),
+  closeWanted: (id: string, status: 'found' | 'closed') =>
+    req<{ ok: boolean }>(`/api/wanted/${id}/close`, { method: 'POST', body: { status } }),
+  deleteWanted: (id: string) =>
+    req<{ ok: boolean }>(`/api/wanted/${id}`, { method: 'DELETE' }),
+  record: () => req<{ stats: RecordStats; loans: LoanRecord[] }>('/api/record'),
   report: (body: ReportInput) => req<{ ok: boolean }>('/api/reports', { method: 'POST', body }),
   blocks: () => req<{ blocks: BlockedStudent[] }>('/api/blocks'),
   blockUser: (id: string) =>
@@ -384,6 +467,18 @@ export function errorText(e: unknown): string {
       return 'Someone has an open request on this listing.';
     case 'invalid_wishlist':
       return 'Add a word, a price or a filter first.';
+    case 'wanted_limit':
+      return 'You have 10 open asks. Close one to add another.';
+    case 'already_offered':
+      return 'You already said you have this.';
+    case 'own_wanted':
+      return 'This is your own ask.';
+    case 'wanted_closed':
+      return 'This ask is closed.';
+    case 'invalid_wanted':
+      return 'Add a title of at least 2 letters.';
+    case 'invalid_offer':
+      return 'That note is too long.';
     case 'forbidden':
       return 'You cannot do that.';
     case 'session_ended':

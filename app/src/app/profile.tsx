@@ -104,6 +104,16 @@ export default function Profile() {
           <Text style={styles.chevron}>›</Text>
         </PressableScale>
         <View style={styles.divider} />
+        <PressableScale onPress={() => router.push('/wanted')} style={styles.link}>
+          <Text style={styles.linkTitle}>Wanted board</Text>
+          <Text style={styles.chevron}>›</Text>
+        </PressableScale>
+        <View style={styles.divider} />
+        <PressableScale onPress={() => router.push('/record')} style={styles.link}>
+          <Text style={styles.linkTitle}>Lending record</Text>
+          <Text style={styles.chevron}>›</Text>
+        </PressableScale>
+        <View style={styles.divider} />
         <PressableScale onPress={() => router.push('/wishlists')} style={styles.link}>
           <Text style={styles.linkTitle}>Saved searches</Text>
           <Text style={styles.chevron}>›</Text>
