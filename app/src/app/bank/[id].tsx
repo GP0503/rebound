@@ -59,6 +59,22 @@ function examLabel(file: BankFile): string {
   return parts.join(' · ');
 }
 
+// One word or a few words. Every word must show up in the title, the year, the
+// exam, the kind, the file type, or the name of the student who added it.
+function matches(file: BankFile, words: string[]): boolean {
+  if (!words.length) return true;
+  const hay = [
+    file.title,
+    examLabel(file),
+    file.kind === 'pyq' ? 'past paper pyq' : file.kind === 'notes' ? 'notes' : 'file other',
+    file.mime === 'application/pdf' ? 'pdf' : 'image photo jpg png',
+    file.uploader.name,
+  ]
+    .join(' ')
+    .toLowerCase();
+  return words.every((w) => hay.includes(w));
+}
+
 function openFile(url: string) {
   if (Platform.OS === 'web') {
     (globalThis as unknown as { open?: (u: string, t: string) => void }).open?.(url, '_blank');
@@ -91,6 +107,7 @@ export default function Bank() {
   const [bank, setBank] = useState<CourseBank | null>(null);
   const [files, setFiles] = useState<BankFile[] | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
+  const [query, setQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -231,10 +248,13 @@ export default function Bank() {
     }
   };
 
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const shown = files
-    ? files.filter((f) =>
-        filter === 'all' ? true : filter === 'pyq' ? f.kind === 'pyq' : f.kind !== 'pyq'
-      )
+    ? files.filter((f) => {
+        const kindOk =
+          filter === 'all' ? true : filter === 'pyq' ? f.kind === 'pyq' : f.kind !== 'pyq';
+        return kindOk && matches(f, words);
+      })
     : null;
 
   const pyqShare = bank && bank.files ? bank.pyqs / bank.files : 0;
@@ -313,6 +333,24 @@ export default function Bank() {
               </View>
             </Reveal>
 
+            <Reveal index={1}>
+              <Field
+                placeholder="Search by title, year, exam or student"
+                value={query}
+                onChangeText={setQuery}
+                autoCapitalize="none"
+                autoCorrect={false}
+                returnKeyType="search"
+                clearButtonMode="while-editing"
+                containerStyle={styles.searchWrap}
+              />
+              {words.length && files ? (
+                <Text style={styles.searchCount}>
+                  {shown?.length ?? 0} of {files.length} {files.length === 1 ? 'file' : 'files'}
+                </Text>
+              ) : null}
+            </Reveal>
+
             {error ? (
               <View style={styles.bannerWrap}>
                 <ErrorBanner message={error} onRetry={() => load()} />
@@ -365,6 +403,7 @@ export default function Bank() {
             </View>
           </Reveal>
         )}
+        keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           shown === null ? (
             <View style={styles.skeletonWrap}>
@@ -376,7 +415,14 @@ export default function Bank() {
                 </View>
               ))}
             </View>
-          ) : error ? undefined : (
+          ) : error ? undefined : words.length ? (
+            <EmptyState
+              title={`No file matches “${query.trim()}”`}
+              body="Try a year, an exam name, or fewer words."
+              actionLabel="Clear search"
+              onAction={() => setQuery('')}
+            />
+          ) : (
             <EmptyState
               title={filter === 'pyq' ? 'No past papers yet' : filter === 'notes' ? 'No notes yet' : 'This bank is empty'}
               body="Add the paper you have. The next student who opens this course finds it here."
@@ -521,6 +567,13 @@ const styles = StyleSheet.create({
   },
   heroButtonText: { fontSize: fontSize.body, fontWeight: '900', color: colors.text },
   chips: { flexDirection: 'row', gap: spacing.sm, paddingTop: spacing.lg, flexWrap: 'wrap' },
+  searchWrap: { marginTop: spacing.md },
+  searchCount: {
+    fontSize: fontSize.tiny,
+    color: colors.textMuted,
+    fontWeight: '700',
+    marginTop: spacing.sm,
+  },
   bannerWrap: { paddingTop: spacing.md },
   card: {
     backgroundColor: colors.surface,

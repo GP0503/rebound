@@ -208,8 +208,8 @@ wide rule such as "any `.edu`" would let strangers in.
 ## Status
 
 Live in production for SNU Chennai. The website, the API and the signed Android
-APK are deployed and working. Development continues: search inside a course
-bank, semester book bundles and a price guide are next.
+APK are deployed and working. Development continues: semester book
+bundles and a price guide are next.
 
 Built by **Guruprasad Baskar**, B.Tech CSE (IoT), Shiv Nadar University Chennai.
 
